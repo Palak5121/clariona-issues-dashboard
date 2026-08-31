@@ -1,18 +1,18 @@
-# Submission notes
+# Submission notes — Palak
 
 Use this when replying to Clariona.
 
 ---
 
-## Email reply (copy/paste and fill in your details)
+## Email reply (ready to send)
 
-**Subject:** Clariona Frontend Take-home — [Your Name]
+**Subject:** Clariona Frontend Take-home — Palak
 
 Hi,
 
 Please find my submission for the Issues Dashboard take-home:
 
-**Repo:** https://github.com/YOUR_USERNAME/clariona-issues-dashboard
+**Repo:** https://github.com/Palak5121/clariona-issues-dashboard
 
 **Run:**
 ```bash
@@ -24,7 +24,8 @@ It covers all the required items — issue list with sorting/filtering, detail p
 README has a short note on tradeoffs. Happy to do a walkthrough whenever works for you.
 
 Thanks,
-[Your Name]
+Palak
+Palaksoni512@gmail.com
 
 ---
 

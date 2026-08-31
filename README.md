@@ -1,5 +1,7 @@
 # Clariona — Issues Dashboard (Take-home)
 
+**Palak** · [@Palak5121](https://github.com/Palak5121)
+
 Hey! This is my submission for the Clariona frontend take-home.
 
 It's a single-page dashboard that loads issues from `src/data/mock-issues.json` — no API, no auth, just the mock data you provided.
