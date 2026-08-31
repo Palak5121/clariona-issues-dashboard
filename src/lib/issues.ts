@@ -52,6 +52,7 @@ function compareIssues(a: Issue, b: Issue, filters: IssueFilters): number {
   if (filters.sortBy === "priority") {
     const diff = PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
     if (diff !== 0) return diff * dir;
+    // tie-break: higher velocity first
     return b.velocity - a.velocity;
   }
 

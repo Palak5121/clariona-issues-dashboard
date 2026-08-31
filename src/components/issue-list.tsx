@@ -17,27 +17,10 @@ interface IssueListProps {
 export function IssueList({ issues, selectedId, onSelect }: IssueListProps) {
   if (issues.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-6 py-16 text-center">
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-200 text-slate-500">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            className="h-6 w-6"
-            aria-hidden
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
-            />
-          </svg>
-        </div>
-        <h3 className="text-base font-semibold text-slate-900">No issues found</h3>
-        <p className="mt-1 max-w-sm text-sm text-slate-500">
-          Try adjusting your filters or search query to see matching issues.
+      <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+        <p className="font-medium text-slate-800">No matching issues</p>
+        <p className="mt-1 text-sm text-slate-500">
+          Try clearing a filter or changing your search.
         </p>
       </div>
     );
@@ -45,45 +28,39 @@ export function IssueList({ issues, selectedId, onSelect }: IssueListProps) {
 
   return (
     <>
-      {/* Desktop table */}
-      <div className="hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm md:block">
-        <table className="min-w-full divide-y divide-slate-200">
-          <thead className="bg-slate-50">
+      {/* md+ → table */}
+      <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white md:block">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
             <tr>
-              {["Issue", "Priority", "Sentiment", "Velocity", "Mentions", "Ground truth"].map(
-                (header) => (
-                  <th
-                    key={header}
-                    scope="col"
-                    className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
-                  >
-                    {header}
-                  </th>
-                )
-              )}
+              <th className="px-4 py-3 font-semibold">Issue</th>
+              <th className="px-4 py-3 font-semibold">Priority</th>
+              <th className="px-4 py-3 font-semibold">Sentiment</th>
+              <th className="px-4 py-3 font-semibold">Velocity</th>
+              <th className="px-4 py-3 font-semibold">Mentions</th>
+              <th className="px-4 py-3 font-semibold">Ground truth</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody>
             {issues.map((issue) => {
-              const isSelected = issue.id === selectedId;
+              const selected = issue.id === selectedId;
               return (
                 <tr
                   key={issue.id}
+                  tabIndex={0}
                   onClick={() => onSelect(issue)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onSelect(issue);
-                    }
+                    if (e.key === "Enter") onSelect(issue);
                   }}
-                  tabIndex={0}
-                  className={`cursor-pointer transition-colors hover:bg-indigo-50/60 focus:bg-indigo-50/60 focus:outline-none ${
-                    isSelected ? "bg-indigo-50 ring-1 ring-inset ring-indigo-200" : ""
+                  className={`cursor-pointer border-b border-slate-100 last:border-0 ${
+                    selected
+                      ? "bg-indigo-50"
+                      : "hover:bg-slate-50"
                   }`}
                 >
                   <td className="px-4 py-3">
-                    <p className="font-medium text-slate-900">{issue.title}</p>
-                    <p className="text-xs text-slate-500">{issue.id}</p>
+                    <div className="font-medium text-slate-900">{issue.title}</div>
+                    <div className="text-xs text-slate-400">{issue.id}</div>
                   </td>
                   <td className="px-4 py-3">
                     <PriorityBadge priority={issue.priority} />
@@ -91,10 +68,10 @@ export function IssueList({ issues, selectedId, onSelect }: IssueListProps) {
                   <td className="px-4 py-3">
                     <SentimentBadge sentiment={issue.sentiment} />
                   </td>
-                  <td className="px-4 py-3 font-mono text-sm text-slate-700">
+                  <td className="px-4 py-3 tabular-nums text-slate-700">
                     {formatNumber(issue.velocity)}
                   </td>
-                  <td className="px-4 py-3 font-mono text-sm text-slate-700">
+                  <td className="px-4 py-3 tabular-nums text-slate-700">
                     {formatNumber(issue.mentions)}
                   </td>
                   <td className="px-4 py-3">
@@ -107,46 +84,37 @@ export function IssueList({ issues, selectedId, onSelect }: IssueListProps) {
         </table>
       </div>
 
-      {/* Mobile cards */}
-      <div className="flex flex-col gap-3 md:hidden">
+      {/* mobile → cards */}
+      <ul className="flex flex-col gap-3 md:hidden">
         {issues.map((issue) => {
-          const isSelected = issue.id === selectedId;
+          const selected = issue.id === selectedId;
           return (
-            <button
-              key={issue.id}
-              type="button"
-              onClick={() => onSelect(issue)}
-              className={`rounded-xl border bg-white p-4 text-left shadow-sm transition-colors ${
-                isSelected
-                  ? "border-indigo-300 ring-2 ring-indigo-200"
-                  : "border-slate-200 hover:border-indigo-200"
-              }`}
-            >
-              <div className="mb-2 flex flex-wrap items-center gap-2">
-                <PriorityBadge priority={issue.priority} />
-                <SentimentBadge sentiment={issue.sentiment} />
-                <GroundTruthBadge status={issue.groundTruthMatch} />
-              </div>
-              <p className="font-medium text-slate-900">{issue.title}</p>
-              <p className="mt-1 text-xs text-slate-500">{issue.id}</p>
-              <div className="mt-3 flex gap-4 text-sm text-slate-600">
-                <span>
-                  <span className="text-slate-400">Velocity </span>
-                  <span className="font-mono font-medium">
-                    {formatNumber(issue.velocity)}
-                  </span>
-                </span>
-                <span>
-                  <span className="text-slate-400">Mentions </span>
-                  <span className="font-mono font-medium">
-                    {formatNumber(issue.mentions)}
-                  </span>
-                </span>
-              </div>
-            </button>
+            <li key={issue.id}>
+              <button
+                type="button"
+                onClick={() => onSelect(issue)}
+                className={`w-full rounded-xl border p-4 text-left ${
+                  selected
+                    ? "border-indigo-300 bg-indigo-50"
+                    : "border-slate-200 bg-white"
+                }`}
+              >
+                <div className="mb-2 flex flex-wrap gap-1.5">
+                  <PriorityBadge priority={issue.priority} />
+                  <SentimentBadge sentiment={issue.sentiment} />
+                  <GroundTruthBadge status={issue.groundTruthMatch} />
+                </div>
+                <p className="font-medium text-slate-900">{issue.title}</p>
+                <p className="mt-0.5 text-xs text-slate-400">{issue.id}</p>
+                <p className="mt-2 text-sm text-slate-600">
+                  {formatNumber(issue.velocity)} velocity ·{" "}
+                  {formatNumber(issue.mentions)} mentions
+                </p>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </>
   );
 }

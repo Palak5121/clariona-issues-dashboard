@@ -8,6 +8,18 @@ import {
   SentimentBadge,
 } from "@/components/badges";
 
+const claimBoxStyles: Record<Issue["groundTruthMatch"], string> = {
+  Confirmed: "border-emerald-200 bg-emerald-50",
+  Disputed: "border-amber-200 bg-amber-50",
+  Unverified: "border-slate-200 bg-slate-50",
+};
+
+const claimHelperText: Record<Issue["groundTruthMatch"], string> = {
+  Confirmed: "Matches what we've verified internally.",
+  Disputed: "Contradicted or only partially true.",
+  Unverified: "Haven't confirmed or denied this yet.",
+};
+
 interface IssueDetailPanelProps {
   issue: Issue | null;
   onClose: () => void;
@@ -16,32 +28,27 @@ interface IssueDetailPanelProps {
 export function IssueDetailPanel({ issue, onClose }: IssueDetailPanelProps) {
   if (!issue) {
     return (
-      <aside className="hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 lg:flex lg:flex-col lg:items-center lg:justify-center lg:text-center">
-        <p className="text-sm font-medium text-slate-600">Select an issue</p>
-        <p className="mt-1 max-w-xs text-xs text-slate-400">
-          Click a row in the list to view the circulating claim and full details.
+      <aside className="hidden rounded-xl border border-dashed border-slate-300 bg-white p-8 lg:flex lg:flex-col lg:items-center lg:justify-center lg:text-center">
+        <p className="text-sm font-medium text-slate-700">Pick an issue</p>
+        <p className="mt-1 text-xs text-slate-400">
+          Click any row to see the circulating claim and full breakdown.
         </p>
       </aside>
     );
   }
 
-  const groundTruthPanelStyles: Record<Issue["groundTruthMatch"], string> = {
-    Confirmed: "border-emerald-200 bg-emerald-50/80",
-    Disputed: "border-amber-200 bg-amber-50/80",
-    Unverified: "border-slate-200 bg-slate-50/80",
-  };
-
   return (
     <>
-      {/* Mobile overlay */}
-      <div className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden" onClick={onClose} />
+      <div
+        className="fixed inset-0 z-40 bg-black/30 lg:hidden"
+        onClick={onClose}
+        aria-hidden
+      />
 
-      <aside className="fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-xl lg:static lg:z-auto lg:max-h-none lg:rounded-xl lg:shadow-sm">
+      <aside className="fixed inset-x-0 bottom-0 z-50 max-h-[88vh] overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-2xl lg:static lg:z-auto lg:max-h-none lg:rounded-xl lg:shadow-sm">
         <div className="mb-4 flex items-start justify-between gap-3">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-indigo-600">
-              {issue.id}
-            </p>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-indigo-600">{issue.id}</p>
             <h2 className="mt-1 text-lg font-semibold leading-snug text-slate-900">
               {issue.title}
             </h2>
@@ -49,20 +56,9 @@ export function IssueDetailPanel({ issue, onClose }: IssueDetailPanelProps) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 lg:hidden"
-            aria-label="Close detail panel"
+            className="shrink-0 rounded-md px-2 py-1 text-sm text-slate-500 hover:bg-slate-100 lg:hidden"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="h-5 w-5"
-              aria-hidden
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            Close
           </button>
         </div>
 
@@ -72,53 +68,39 @@ export function IssueDetailPanel({ issue, onClose }: IssueDetailPanelProps) {
           <GroundTruthBadge status={issue.groundTruthMatch} size="md" />
         </div>
 
-        <dl className="mb-5 grid grid-cols-2 gap-3 text-sm">
-          <div className="rounded-lg bg-slate-50 p-3">
-            <dt className="text-xs text-slate-500">Velocity</dt>
-            <dd className="font-mono text-lg font-semibold text-slate-900">
-              {formatNumber(issue.velocity)}
-            </dd>
-          </div>
-          <div className="rounded-lg bg-slate-50 p-3">
-            <dt className="text-xs text-slate-500">Mentions</dt>
-            <dd className="font-mono text-lg font-semibold text-slate-900">
-              {formatNumber(issue.mentions)}
-            </dd>
-          </div>
-          <div className="rounded-lg bg-slate-50 p-3">
-            <dt className="text-xs text-slate-500">Dominant emotion</dt>
-            <dd className="font-medium text-slate-900">{issue.emotion}</dd>
-          </div>
-          <div className="rounded-lg bg-slate-50 p-3">
-            <dt className="text-xs text-slate-500">First detected</dt>
-            <dd className="font-medium text-slate-900">{formatDate(issue.createdAt)}</dd>
-          </div>
+        <dl className="mb-5 grid grid-cols-2 gap-2.5 text-sm">
+          <Stat label="Velocity" value={formatNumber(issue.velocity)} />
+          <Stat label="Mentions" value={formatNumber(issue.mentions)} />
+          <Stat label="Emotion" value={issue.emotion} />
+          <Stat label="Detected" value={formatDate(issue.createdAt)} />
         </dl>
 
         <section
-          className={`rounded-xl border p-4 ${groundTruthPanelStyles[issue.groundTruthMatch]}`}
+          className={`rounded-lg border p-4 ${claimBoxStyles[issue.groundTruthMatch]}`}
         >
           <div className="mb-2 flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-slate-900">Circulating claim</h3>
+            <h3 className="text-sm font-semibold text-slate-900">
+              Circulating claim
+            </h3>
             <GroundTruthBadge status={issue.groundTruthMatch} />
           </div>
-          <blockquote className="border-l-4 border-current/20 pl-3 text-sm leading-relaxed text-slate-700">
+          <p className="text-sm leading-relaxed text-slate-800">
             &ldquo;{issue.circulatingClaim}&rdquo;
-          </blockquote>
-          <p className="mt-3 text-xs text-slate-500">
-            Ground truth:{" "}
-            <span className="font-medium text-slate-700">
-              {issue.groundTruthMatch}
-            </span>
-            {issue.groundTruthMatch === "Confirmed" &&
-              " — aligns with verified sources."}
-            {issue.groundTruthMatch === "Disputed" &&
-              " — contradicted or partially false."}
-            {issue.groundTruthMatch === "Unverified" &&
-              " — not yet confirmed or denied."}
+          </p>
+          <p className="mt-2 text-xs text-slate-500">
+            {claimHelperText[issue.groundTruthMatch]}
           </p>
         </section>
       </aside>
     </>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg bg-slate-50 px-3 py-2.5">
+      <dt className="text-xs text-slate-500">{label}</dt>
+      <dd className="mt-0.5 font-medium text-slate-900">{value}</dd>
+    </div>
   );
 }

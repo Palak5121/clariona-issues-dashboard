@@ -11,56 +11,33 @@ import {
   YAxis,
 } from "recharts";
 
-interface VelocityChartProps {
-  issues: Issue[];
-}
-
-export function VelocityChart({ issues }: VelocityChartProps) {
-  if (issues.length === 0) return null;
-
+export function VelocityChart({ issues }: { issues: Issue[] }) {
   const data = issues.slice(0, 8).map((issue) => ({
-    name: issue.id.replace("ISS-", ""),
+    id: issue.id.replace("ISS-", ""),
     velocity: issue.velocity,
-    mentions: issue.mentions,
-    fullTitle: issue.title,
+    title: issue.title,
   }));
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h2 className="mb-1 text-sm font-semibold text-slate-900">
-        Velocity comparison
-      </h2>
-      <p className="mb-4 text-xs text-slate-500">
-        Spread rate across filtered issues (top {data.length})
+    <section className="rounded-xl border border-slate-200 bg-white p-4">
+      <h2 className="text-sm font-semibold text-slate-800">Velocity snapshot</h2>
+      <p className="mb-3 text-xs text-slate-500">
+        Spread rate for current filter results
       </p>
-      <div className="h-56 w-full">
+
+      <div className="h-52">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-            <XAxis
-              dataKey="name"
-              tick={{ fontSize: 11, fill: "#64748b" }}
-              axisLine={{ stroke: "#e2e8f0" }}
-              tickLine={false}
-            />
-            <YAxis
-              tick={{ fontSize: 11, fill: "#64748b" }}
-              axisLine={false}
-              tickLine={false}
-            />
+          <BarChart data={data} margin={{ left: -20, right: 8 }}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+            <XAxis dataKey="id" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+            <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
             <Tooltip
-              contentStyle={{
-                borderRadius: "8px",
-                border: "1px solid #e2e8f0",
-                fontSize: "12px",
-              }}
-              formatter={(value: number) => [value.toLocaleString(), "Velocity"]}
-              labelFormatter={(_, payload) => {
-                const item = payload?.[0]?.payload as { fullTitle?: string } | undefined;
-                return item?.fullTitle ?? "";
-              }}
+              formatter={(val: number) => [val.toLocaleString(), "Velocity"]}
+              labelFormatter={(_, items) =>
+                (items?.[0]?.payload as { title?: string })?.title ?? ""
+              }
             />
-            <Bar dataKey="velocity" fill="#6366f1" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="velocity" fill="#4f46e5" radius={[3, 3, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

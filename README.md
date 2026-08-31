@@ -1,37 +1,56 @@
-# Clariona Issues Dashboard
+# Clariona — Issues Dashboard (Take-home)
 
-A simplified issues dashboard for reviewing circulating claims and narrative spread — built as a Clariona frontend take-home assignment.
+Hey! This is my submission for the Clariona frontend take-home.
 
-## Getting started
+It's a single-page dashboard that loads issues from `src/data/mock-issues.json` — no API, no auth, just the mock data you provided.
+
+## Run it locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Then open **http://localhost:3000**
 
-## Features
+Build check: `npm run build`
 
-- **Issue list** — table on desktop, cards on mobile with title, priority, sentiment, velocity, mentions, and ground-truth status
-- **Sorting** — by priority or velocity (asc/desc)
-- **Filtering** — by sentiment and ground-truth match (Confirmed / Disputed / Unverified)
-- **Detail panel** — click an issue to view the full circulating claim and metadata; ground-truth status is color-coded
-- **Visual badges** — scannable priority, sentiment, and ground-truth indicators
-- **Empty & loading states** — handled when filters return no results or on initial load
-- **Bonus** — search by title/ID, URL-persisted filter/sort state, velocity comparison chart (Recharts)
+## What's implemented
 
-## Project structure
+**Required**
+- Issue list (table on desktop, cards on mobile) — title, priority, sentiment, velocity, mentions, ground truth
+- Sort by priority or velocity
+- Filter by sentiment + ground truth status
+- Detail panel on click — shows circulating claim with color-coded ground truth (green / amber / grey)
+- Badge colors for priority and sentiment so you can scan the list quickly
+- Responsive layout
+- Empty state when filters match nothing
+- Loading spinner on first mount (simulated — there's no real fetch)
+
+**Bonus (had a bit of extra time)**
+- Search by title or issue ID
+- Filters/sort persisted in the URL so you can share or refresh without losing state
+- Small velocity bar chart at the bottom (Recharts)
+
+## How I structured it
 
 ```
 src/
-├── app/              # Next.js App Router pages & layout
-├── components/       # UI components (list, filters, detail, chart)
-├── data/             # mock-issues.json (static data source)
-├── lib/              # filtering, sorting, URL state helpers
-└── types/            # TypeScript interfaces
+  app/           → page + layout
+  components/    → list, filters, detail panel, chart, badges
+  data/          → mock-issues.json
+  lib/           → filter/sort helpers + URL sync
+  types/         → Issue types
 ```
 
-## Tradeoffs & shortcuts
+I split badges into their own file since priority/sentiment/ground-truth styling gets reused in the list and detail panel. Filter logic lives in `lib/issues.ts` so the components stay mostly presentational.
 
-Given the 3–4 hour time box, I kept state in React with URL sync rather than adding Zustand — the dashboard is small enough that local state plus `useSearchParams` stays readable. The loading state is a brief simulated delay (400ms) since there is no real API; in production this would be replaced by actual fetch/suspense boundaries. I used Recharts over ECharts for a lighter bundle and simpler React integration. No component library was added — custom Tailwind badges and layout keep dependencies minimal while still meeting the visual scannability requirement.
+## Tradeoffs / things I'd do differently with more time
+
+- **No component library** — went with plain Tailwind + native `<select>` inputs to stay fast. shadcn would look nicer but felt like overkill for ~8 rows of data.
+- **URL state** — kept it simple with `useSearchParams` + `router.replace`. Works fine here; wouldn't scale to dozens of filter params without a small hook abstraction.
+- **Loading state** — faked with a 400ms timeout since the JSON is static. Real app would use Suspense or a fetch hook.
+- **Detail panel on mobile** — bottom sheet instead of a separate route. Good enough for the assignment; a dedicated `/issues/[id]` page might be cleaner long-term.
+- **Chart** — only shows velocity for the currently filtered set. Didn't add mentions as a second series to keep the tooltip simple.
+
+Happy to walk through any of this on a call.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Issue, IssueFilters } from "@/types/issue";
 import { filterAndSortIssues, getIssues } from "@/lib/issues";
@@ -23,78 +23,72 @@ export function IssuesDashboard() {
     filtersFromSearchParams(searchParams)
   );
   const [selectedIssue, setSelectedIssue] = useState<Issue | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
 
+  // No real API here — just mimics a brief load so the empty/loading requirement is visible
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 400);
-    return () => clearTimeout(timer);
+    const t = setTimeout(() => setLoading(false), 350);
+    return () => clearTimeout(t);
   }, []);
 
+  // Keep filters in sync if user hits back/forward
   useEffect(() => {
     setFilters(filtersFromSearchParams(searchParams));
   }, [searchParams]);
 
-  const filteredIssues = useMemo(
+  const visibleIssues = useMemo(
     () => filterAndSortIssues(allIssues, filters),
     [allIssues, filters]
   );
 
-  const syncUrl = useCallback(
-    (next: IssueFilters) => {
-      const params = filtersToSearchParams(next);
-      const query = params.toString();
-      router.replace(query ? `/?${query}` : "/", { scroll: false });
-    },
-    [router]
-  );
+  function updateFilters(partial: Partial<IssueFilters>) {
+    const next = { ...filters, ...partial };
+    setFilters(next);
 
-  const updateFilters = useCallback(
-    (updates: Partial<IssueFilters>) => {
-      setFilters((prev) => {
-        const next = { ...prev, ...updates };
-        syncUrl(next);
-        return next;
-      });
-    },
-    [syncUrl]
-  );
+    const qs = filtersToSearchParams(next).toString();
+    router.replace(qs ? `/?${qs}` : "/", { scroll: false });
+  }
 
-  const resetFilters = useCallback(() => {
+  function resetFilters() {
     setFilters(DEFAULT_FILTERS);
-    syncUrl(DEFAULT_FILTERS);
-  }, [syncUrl]);
+    router.replace("/", { scroll: false });
+  }
 
-  const handleSelect = useCallback((issue: Issue) => {
-    setSelectedIssue((prev) => (prev?.id === issue.id ? null : issue));
-  }, []);
+  function handleSelect(issue: Issue) {
+    setSelectedIssue((current) =>
+      current?.id === issue.id ? null : issue
+    );
+  }
 
-  if (isLoading) {
+  if (loading) {
     return (
-      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600" />
+      <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3">
+        <div className="h-7 w-7 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600" />
         <p className="text-sm text-slate-500">Loading issues…</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <IssueFiltersBar
         filters={filters}
-        resultCount={filteredIssues.length}
+        resultCount={visibleIssues.length}
         totalCount={allIssues.length}
         onChange={updateFilters}
         onReset={resetFilters}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px] xl:grid-cols-[1fr_420px]">
-        <div className="space-y-6">
+      <div className="grid gap-5 lg:grid-cols-[1fr_360px] xl:grid-cols-[1fr_400px]">
+        <div className="space-y-5">
           <IssueList
-            issues={filteredIssues}
+            issues={visibleIssues}
             selectedId={selectedIssue?.id ?? null}
             onSelect={handleSelect}
           />
-          <VelocityChart issues={filteredIssues} />
+          {visibleIssues.length > 0 && (
+            <VelocityChart issues={visibleIssues} />
+          )}
         </div>
 
         <IssueDetailPanel
