@@ -1,0 +1,98 @@
+[
+  {
+    "id": "ISS-1042",
+    "title": "Viral claim: 'Bank X freezing all accounts starting Monday'",
+    "priority": "Critical",
+    "sentiment": "Negative",
+    "velocity": 842,
+    "mentions": 15300,
+    "emotion": "Fear",
+    "circulatingClaim": "Bank X is freezing all customer accounts starting next Monday due to insolvency.",
+    "groundTruthMatch": "Disputed",
+    "createdAt": "2026-08-20T09:14:00Z"
+  },
+  {
+    "id": "ISS-1043",
+    "title": "Product recall rumor — batch #4471",
+    "priority": "High",
+    "sentiment": "Negative",
+    "velocity": 310,
+    "mentions": 4820,
+    "emotion": "Anger",
+    "circulatingClaim": "Batch #4471 of the product contains a contaminant and has been silently recalled.",
+    "groundTruthMatch": "Confirmed",
+    "createdAt": "2026-08-19T14:02:00Z"
+  },
+  {
+    "id": "ISS-1044",
+    "title": "CEO resignation speculation",
+    "priority": "Medium",
+    "sentiment": "Neutral",
+    "velocity": 95,
+    "mentions": 1210,
+    "emotion": "Surprise",
+    "circulatingClaim": "The CEO is stepping down by end of quarter following board pressure.",
+    "groundTruthMatch": "Unverified",
+    "createdAt": "2026-08-18T11:40:00Z"
+  },
+  {
+    "id": "ISS-1045",
+    "title": "Positive review wave after new feature launch",
+    "priority": "Low",
+    "sentiment": "Positive",
+    "velocity": 40,
+    "mentions": 660,
+    "emotion": "Joy",
+    "circulatingClaim": "New feature launch is being praised widely across social media.",
+    "groundTruthMatch": "Confirmed",
+    "createdAt": "2026-08-17T08:05:00Z"
+  },
+  {
+    "id": "ISS-1046",
+    "title": "Data breach allegation — unverified source",
+    "priority": "High",
+    "sentiment": "Negative",
+    "velocity": 220,
+    "mentions": 3040,
+    "emotion": "Fear",
+    "circulatingClaim": "An anonymous source claims 2 million user records were leaked last week.",
+    "groundTruthMatch": "Unverified",
+    "createdAt": "2026-08-16T19:22:00Z"
+  },
+  {
+    "id": "ISS-1047",
+    "title": "Regulatory fine rumor — amount inflated",
+    "priority": "Medium",
+    "sentiment": "Negative",
+    "velocity": 60,
+    "mentions": 980,
+    "emotion": "Anger",
+    "circulatingClaim": "Regulator fined the company $500M for compliance violations.",
+    "groundTruthMatch": "Disputed",
+    "createdAt": "2026-08-15T10:11:00Z"
+  },
+  {
+    "id": "ISS-1048",
+    "title": "Employee layoff rumor — scale disputed",
+    "priority": "Low",
+    "sentiment": "Negative",
+    "velocity": 25,
+    "mentions": 410,
+    "emotion": "Sadness",
+    "circulatingClaim": "Company is laying off 30% of staff this month.",
+    "groundTruthMatch": "Disputed",
+    "createdAt": "2026-08-14T16:48:00Z"
+  },
+  {
+    "id": "ISS-1049",
+    "title": "Partnership announcement misattributed",
+    "priority": "Medium",
+    "sentiment": "Neutral",
+    "velocity": 75,
+    "mentions": 1330,
+    "emotion": "Surprise",
+    "circulatingClaim": "Company announced a partnership with a competitor, contradicting prior statements.",
+    "groundTruthMatch": "Unverified",
+    "createdAt": "2026-08-13T13:30:00Z"
+  }
+]
